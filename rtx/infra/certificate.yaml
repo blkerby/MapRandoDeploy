@@ -10,3 +10,4 @@ spec:
   dnsNames:
   - "maprando.com"
   - "*.maprando.com"
+  - "*.z3.maprando.com"
