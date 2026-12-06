@@ -254,6 +254,8 @@ the Kubernetes API, or the Flannel VXLAN port to the internet.
 
 ### RTX automatic deployments
 
+Z3 follows the same release process with its own updater instance. The `github-deployment` Secret must contain a token with access to deployments and deployment statuses in `blkerby/z3-map-rando`. Apply `deployment-updater/z3-dev-updater.yaml` to start watching for successful Z3 main-branch builds. For infrastructure changes to `z3-maprando-dev`, preserve the deployed image digest and args together, as for `maprando-web-dev`.
+
 MapRandomizer keeps release-dependent arguments in `.github/deploy/rtx/dev.json`.
 The CI build runs `.github/scripts/create_image_metadata.py` to capture every
 `.github/deploy/<cluster>/<environment>.json` file in

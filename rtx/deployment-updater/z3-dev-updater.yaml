@@ -1,0 +1,89 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: z3-dev-deployment-updater
+  namespace: default
+
+---
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: z3-dev-deployment-updater
+  namespace: default
+rules:
+- apiGroups: [apps]
+  resources: [deployments]
+  resourceNames: [z3-maprando-dev]
+  verbs: [get, patch]
+
+---
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: z3-dev-deployment-updater
+  namespace: default
+subjects:
+- kind: ServiceAccount
+  name: z3-dev-deployment-updater
+  namespace: default
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: z3-dev-deployment-updater
+
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: z3-dev-deployment-updater
+  namespace: default
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: z3-dev-deployment-updater
+  template:
+    metadata:
+      labels:
+        app: z3-dev-deployment-updater
+    spec:
+      serviceAccountName: z3-dev-deployment-updater
+      containers:
+      - name: updater
+        image: "docker.io/bkerby/deployment-updater:latest"
+        args:
+        - --repository
+        - blkerby/z3-map-rando
+        - --environment
+        - dev
+        - --task
+        - deploy:image
+        - --namespace
+        - default
+        - --deployment
+        - z3-maprando-dev
+        - --container
+        - z3-maprando-dev
+        - --image-repository
+        - docker.io/bkerby/z3-map-rando
+        - --environment-url
+        - https://dev.z3.maprando.com
+        - --poll-seconds
+        - "30"
+        - --active-states
+        - pending
+        - queued
+        - in_progress
+        volumeMounts:
+        - name: github-token
+          mountPath: /var/run/secrets/github
+          readOnly: true
+      volumes:
+      - name: github-token
+        secret:
+          secretName: github-deployment
