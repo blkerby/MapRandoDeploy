@@ -11,6 +11,7 @@ spec:
   tls:
   - hosts:
     - dev.z3.maprando.com
+    - z3.maprando.com
     secretName: maprando-com-tls
   rules:
   - host: dev.z3.maprando.com
@@ -21,5 +22,15 @@ spec:
         backend:
           service:
             name: z3-maprando-dev
+            port:
+              number: 80
+  - host: z3.maprando.com
+    http:
+      paths:
+      - pathType: Prefix
+        path: "/"
+        backend:
+          service:
+            name: z3-maprando-stable
             port:
               number: 80

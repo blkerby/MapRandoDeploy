@@ -1,0 +1,69 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: z3-maprando-stable
+  labels:
+    app: z3-maprando-stable
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: z3-maprando-stable
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: z3-maprando-stable
+    spec:
+      containers:
+      - name: z3-maprando-stable
+        image: docker.io/bkerby/z3-map-rando:v1.0
+        args: 
+        - "--store"
+        - "s3://z3-map-rando-seeds/"
+        - "--store-check-before-put"
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8080
+        resources:
+          requests:
+            cpu: 200m
+            memory: 1G
+          limits:
+            memory: 1G
+        env:
+        - name: AWS_ENDPOINT
+          value: https://s3.us-west-004.backblazeb2.com
+        - name: AWS_ACCESS_KEY_ID
+          value: "00489874733cab0000000000a"
+        - name: AWS_SECRET_ACCESS_KEY
+          valueFrom:
+            secretKeyRef:
+              name: z3-maprando-seeds-backblaze
+              key: application-key
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 5
+      imagePullSecrets:
+      - name: dockerhub
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: z3-maprando-stable
+spec:
+  selector:
+    app: z3-maprando-stable
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
